@@ -25,7 +25,12 @@ REPO_ROOT = SUITE_DIR.parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from mcp.server.fastmcp import FastMCP  # type: ignore
+try:
+    from mcp.server.mcpserver import MCPServer as _MCPServer  # mcp >= 2.0
+except ModuleNotFoundError:
+    from mcp.server.fastmcp import FastMCP as _MCPServer  # type: ignore  # mcp 1.x
+
+from mcp.types import ToolAnnotations
 
 from mckenna.scanner import CONTROL_TOKEN_RE, ECHO_PATTERNS, audit_transcript as _audit_transcript
 from mckenna.stabilizer import McKennaStabilizer
@@ -47,7 +52,7 @@ PANE_META = {
 }
 APP_ONLY_META = {"ui": {"visibility": ["app"]}}
 
-mcp = FastMCP("mckenna-suite")
+mcp = _MCPServer("mckenna-suite")
 
 # Persistent in-process engine instances for continuous session telemetry
 _wf = WaveFunctionProcessor(num_modes=64, h_min=2.0, h_max=4.5, dmn_damping=0.85)
@@ -70,6 +75,12 @@ def mckenna_app_html() -> str:
 @mcp.tool(
     name="open_mckenna_dashboard",
     title="McKenna Coherence Corridor & 45 Hz Grounding Dashboard",
+    annotations=ToolAnnotations(
+        readOnlyHint=False,
+        destructiveHint=False,
+        idempotentHint=False,
+        openWorldHint=False,
+    ),
     meta=PANE_META,
 )
 def open_mckenna_dashboard(
@@ -105,6 +116,12 @@ def open_mckenna_dashboard(
 @mcp.tool(
     name="scan_transcript_coherence",
     title="Scan AI Transcript for Boundary Degradation & Epistemic Loops",
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=False,
+    ),
     meta=INLINE_META,
 )
 def scan_transcript_coherence(transcript: str = "") -> dict[str, Any]:
@@ -126,6 +143,12 @@ def scan_transcript_coherence(transcript: str = "") -> dict[str, Any]:
 @mcp.tool(
     name="run_triadic_delta_shift",
     title="Execute Triadic Delta Shift (Collapse Binary Friction A<->B to Node C)",
+    annotations=ToolAnnotations(
+        readOnlyHint=False,
+        destructiveHint=False,
+        idempotentHint=False,
+        openWorldHint=False,
+    ),
 )
 def run_triadic_delta_shift(wakiya_spark_strength: float = 0.95) -> dict[str, Any]:
     """
@@ -146,6 +169,12 @@ def run_triadic_delta_shift(wakiya_spark_strength: float = 0.95) -> dict[str, An
 @mcp.tool(
     name="app_step_simulation",
     title="Step McKenna Engines (App-Only)",
+    annotations=ToolAnnotations(
+        readOnlyHint=False,
+        destructiveHint=False,
+        idempotentHint=False,
+        openWorldHint=False,
+    ),
     meta=APP_ONLY_META,
 )
 def app_step_simulation(mode: str = "45hz_sub_bass") -> dict[str, Any]:
