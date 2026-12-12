@@ -7,6 +7,7 @@
 
 **Live Offline-Capable Web Demo:** [https://zulandratronics.github.io/mckenna-coherence-suite/](https://zulandratronics.github.io/mckenna-coherence-suite/)  
 **Companion Epistemic Auditor:** [Counterweight](https://zulandratronics.github.io/counterweight/) ([GitHub](https://github.com/Zulandratronics/counterweight))  
+**Companion Book:** [*IndigoNoise: Alcheorithmic Psychology, Epistemic Safety, and Calm Human-AI Design*](https://www.amazon.com/dp/B0GZ6TQHWB)  
 **Engineering Preprint:** [Control-Token Syntax Degradation, Role-Boundary Collapse, and Narrative Attractor Sinks in Unprompted LLMs](./docs/preprint-llm-entity-boundary-degradation.md)
 
 An **MIT-licensed, local-first, zero-telemetry** open-source toolkit combining an AI epistemic safety & control-token boundary scanner (`mckenna-scan` CLI + Python library + browser inspector), a 64-mode Hilbert Coherence Corridor telemetry engine with default **IndigoNoise** $1/f$ spectral recovery, a 150–300 ms cognitive pacing buffer, an offline WebAudio 45 Hz & IndigoNoise rain grounding instrument, and a Python Model Context Protocol (MCP) UI server.
@@ -17,7 +18,7 @@ Designed to help everyday AI users, sensory-sensitive knowledge workers, and mul
 
 ## What's Inside
 
-- **`mckenna/scanner.py` (`mckenna-scan` CLI)** — Pure Python standard-library (zero third-party dependencies) transcript auditor detecting leaked chat-template delimiters, unprompted self-query ("Layla"-class) attractor sinks, trigram repetition collapse, and sycophantic echo hazards. Exits with code `2` on `HIGH` risk for CI/pipeline gating.
+- **`mckenna/scanner.py` (`mckenna-scan` CLI)** — Pure Python standard-library (zero third-party dependencies) Glass-Box transcript auditor detecting leaked chat-template delimiters, Layer 1 BPE intra-word script fusion & prose syntax leaks (`TOKEN_DECOHERENCE_BLEED`), unprompted self-query ("Layla"-class) attractor sinks, trigram repetition collapse, and sycophantic echo hazards. Exits with code `2` on `HIGH` risk for CI/pipeline gating.
 - **`mckenna/wave_function.py`** — 64-mode complex Hilbert-space engine ($\psi \in \mathbb{C}^{64}$) enforcing the adaptive spectral entropy **Coherence Corridor** ($2.0 \le H_\psi \le 4.5$ bits) using unintrusive **IndigoNoise** $1/f$ pink-noise recovery by default (with optional `"brown_noise"` and `"uniform"` profiles for offline benchmarking).
 - **`mckenna/stabilizer.py`** — 8×8 transition-matrix loop dampener featuring `apply_indigo_noise()` (a circular-distance $1/f^\alpha$ kernel sitting cleanly between rigid GABA damping and flat white-noise dissolution) plus the Mano Observer entropy diagnostic.
 - **`mckenna/benchmark.py` (`mckenna-benchmark` CLI)** — Optional offline A/B benchmark script comparing `"pink_noise"`, `"brown_noise"`, and `"uniform"` corridor recovery across deterministic seeds (kept out of the UI so visual calm is never disrupted).
@@ -50,6 +51,17 @@ And on the 8×8 DMN transition matrix (`mckenna/stabilizer.py`), `apply_indigo_n
 | `gaba_dampener_10mg` | 0.7250 | 0.9041 | 2.7% | `CALM (DAMPED_HAMILTONIAN)` |
 | `indigo_noise_1_over_f` | **1.8440** | **0.6666** | **12.4%** | `INDIGO (1/f_MASKED)` |
 | `synesthesizer_0.85` | 2.9397 | 0.2300 | 22.0% | `LUCID (BOUNDARY_DISSOLUTION)` |
+
+---
+
+## Why This Helps: Glass-Box Layer 1 Diagnostics & Anti-Placebo Design
+
+When open-weights or long-context LLMs encounter conflicting safety/creative constraints (a *refusal cascade* or sampler drift), outputs often fracture before a hard error ever fires—producing intra-word multilingual token fusion (e.g., Latin + non-Latin characters welded inside a single token) alongside unquoted code or file-system syntax bleeding into ordinary prose.
+
+`mckenna/scanner.py` helps users and developers spot those early decoherence signals cleanly **without** becoming another opaque guardrail:
+- **100% Glass-Box Observation (Zero Hidden Commands):** Every finding prints the exact matched tokens (`bleed_matches`, `leaks`) and pairs elevated risk with a calm, non-commanding `invitational_note`—never silently rewriting, censoring, or issuing coercive directives.
+- **Offline Context Isolation (Anti-Placebo):** Because scanning runs locally *outside* the model's context window, diagnostic vocabulary is never fed back into a live chat to accidentally prime or induce the very drift being measured.
+- **Negative-Control Calibration:** Fenced/inline code blocks and normal spaced bilingual writing (e.g., titles or philosophy mixing Greek/Japanese/English) are explicitly excluded and covered by negative-control unit tests so everyday coding and creative work stay quiet.
 
 ---
 

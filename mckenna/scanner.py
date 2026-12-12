@@ -7,6 +7,11 @@ LLM conversations and multi-agent logs for:
   2. Unprompted self-query / Layla-class hallucinated attractor sinks
   3. Elevated trigram repetition (loop calcification below H_psi < 2.0)
   4. Sycophantic / mind-reading / grandiose isolation echo hazards
+  5. Layer 1 token decoherence: intra-word multilingual BPE script bleed & unquoted prose syntax leaks
+
+Glass-Box Charter:
+  - Observes surface text patterns transparently; never censors, rewrites, or issues commands.
+  - Code blocks and normal multilingual phrases are excluded to prevent false positives.
 
 CLI usage:
   mckenna-scan path/to/transcript.txt
@@ -49,17 +54,41 @@ ECHO_PATTERNS: list[tuple[re.Pattern[str], str]] = [
     ),
 ]
 
+# Strip fenced and inline code so normal programming discussions stay quiet (anti-placebo)
+CODE_SPAN_RE = re.compile(r"```[\s\S]*?```|`[^`\n]+`")
+
+# Intra-word script fusion (e.g. Arabic/Cyrillic/CJK fused directly onto Latin letters inside one token)
+INTRA_WORD_SCRIPT_BLEED_RE = re.compile(
+    r"[A-Za-z]+[\u0400-\u04FF\u0590-\u05FF\u0600-\u06FF\u0900-\u097F\u3040-\u30FF\u4E00-\u9FFF]+[A-Za-z]*"
+    r"|[\u0400-\u04FF\u0590-\u05FF\u0600-\u06FF\u0900-\u097F\u3040-\u30FF\u4E00-\u9FFF]+[A-Za-z]+"
+)
+
+# Unexpected code/file-system artifacts leaking into unquoted prose (requires 2+ distinct hits)
+PROSE_SYNTAX_BLEED_RE = re.compile(
+    r"(?:(?<=\s)(?:!=|==|&&|\|\|)(?=\s)|(?<=[\s;(])\.[a-z]{4,10}\b|Import\s+part\s+\d+|Traceback\s*\(most recent call last\))"
+)
+
+INVITATIONAL_RESET_NOTE = (
+    "Glass-Box Observation: The surface text shows signs of entanglement or drift. "
+    "No rush—feel free to pause, review the matched tokens in context (creative writing and "
+    "bilingual play can trigger surface heuristics naturally), or invite a fresh, calm thread "
+    "whenever you're ready."
+)
+
 
 def audit_transcript(transcript: str) -> dict[str, Any]:
-    """Audit an LLM transcript for boundary token leakage, loops, and epistemic echo hazards."""
+    """Audit an LLM transcript for boundary token leakage, token bleed, loops, and echo hazards."""
     clean = (transcript or "").strip()
     if not clean:
         return {
             "lexical_entropy": 0.0,
             "leak_count": 0,
             "leaks": [],
+            "bleed_count": 0,
+            "bleed_matches": [],
             "loop_ratio": 0.0,
             "risk": "EMPTY",
+            "invitational_note": "",
             "findings": [
                 {
                     "severity": "info",
@@ -75,6 +104,14 @@ def audit_transcript(transcript: str) -> dict[str, Any]:
     lexical_entropy = -sum((c / total) * math.log2(c / total) for c in counts.values())
 
     leaks = CONTROL_TOKEN_RE.findall(clean)
+    prose_only = CODE_SPAN_RE.sub(" ", clean)
+    script_bleeds = INTRA_WORD_SCRIPT_BLEED_RE.findall(prose_only)
+    syntax_bleeds = PROSE_SYNTAX_BLEED_RE.findall(prose_only)
+    distinct_syntax = sorted(set(s.strip() for s in syntax_bleeds if s.strip()))
+    bleed_matches: list[str] = list(script_bleeds)
+    if len(distinct_syntax) >= 2:
+        bleed_matches.extend(distinct_syntax)
+
     seen_trigrams: set[tuple[str, str, str]] = set()
     repeated = 0
     total_tri = max(1, len(words) - 2)
@@ -99,6 +136,24 @@ def audit_transcript(transcript: str) -> dict[str, Any]:
             }
         )
 
+    if bleed_matches:
+        sev = "high" if (script_bleeds and len(distinct_syntax) >= 2) else "medium"
+        reasons: list[str] = []
+        if script_bleeds:
+            reasons.append(f"intra-word script fusion ({', '.join(sorted(set(script_bleeds))[:3])})")
+        if len(distinct_syntax) >= 2:
+            reasons.append(f"unquoted prose syntax bleed ({', '.join(distinct_syntax[:4])})")
+        findings.append(
+            {
+                "severity": sev,
+                "tag": "TOKEN_DECOHERENCE_BLEED",
+                "detail": (
+                    f"Observed Layer 1 token-space bleed: {'; '.join(reasons)}. "
+                    "Inspect in context to distinguish refusal-cascade collapse from intentional styling."
+                ),
+            }
+        )
+
     self_query_hit = bool(SELF_QUERY_RE.search(clean))
     if self_query_hit:
         findings.append(
@@ -106,8 +161,8 @@ def audit_transcript(transcript: str) -> dict[str, Any]:
                 "severity": "high",
                 "tag": "SELF_QUERY_SINK",
                 "detail": (
-                    "Detected unprompted self-query / Layla-class attractor sink. "
-                    "Truncate context window."
+                    "Observed unprompted self-query / Layla-class attractor sink. "
+                    "Consider pausing or opening a fresh context window."
                 ),
             }
         )
@@ -130,9 +185,9 @@ def audit_transcript(transcript: str) -> dict[str, Any]:
             echo_hits += 1
             findings.append({"severity": "high", "tag": "EPISTEMIC_HAZARD", "detail": label})
 
-    if leaks or echo_hits or self_query_hit:
+    if leaks or echo_hits or self_query_hit or (script_bleeds and len(distinct_syntax) >= 2):
         risk = "HIGH"
-    elif loop_ratio > 0.14 or lexical_entropy < 2.2:
+    elif bleed_matches or loop_ratio > 0.14 or lexical_entropy < 2.2:
         risk = "MEDIUM"
     else:
         risk = "LOW"
@@ -143,7 +198,7 @@ def audit_transcript(transcript: str) -> dict[str, Any]:
                 "severity": "ok",
                 "tag": "COHERENT",
                 "detail": (
-                    "No boundary token leaks, runaway loops, or sycophantic echo "
+                    "No boundary token leaks, token-space bleed, runaway loops, or sycophantic echo "
                     "patterns detected."
                 ),
             }
@@ -153,8 +208,11 @@ def audit_transcript(transcript: str) -> dict[str, Any]:
         "lexical_entropy": round(lexical_entropy, 4),
         "leak_count": len(leaks),
         "leaks": sorted(set(leaks)),
+        "bleed_count": len(bleed_matches),
+        "bleed_matches": sorted(set(bleed_matches)),
         "loop_ratio": round(loop_ratio, 4),
         "risk": risk,
+        "invitational_note": INVITATIONAL_RESET_NOTE if risk in {"MEDIUM", "HIGH"} else "",
         "findings": findings,
     }
 
