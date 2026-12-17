@@ -106,5 +106,6 @@ Plugin manifests for Antigravity / MCP hosts are included in `apps/mckenna-suite
 This project is **MIT-licensed, local-first, and zero-telemetry**. Security fixes, boundary-degradation scanners, evaluation harnesses, and core documentation will never be paywalled.
 
 - **What Money Does Not Buy:** Sponsorships or grants never buy roadmap capture, prioritized pull-request merges, or editorial veto over model safety evaluations. Contributions and benchmark results are evaluated strictly on technical merit.
+- **Support Independent Open-Source Work:** [Ko-fi (borednotbored)](https://ko-fi.com/borednotbored) — optional support for open benchmark work, hosting, and independent releases.
 - **Citation:** Machine-readable academic citation metadata is included in [`CITATION.cff`](./CITATION.cff) for GitHub citation export and Zenodo DOI archival.
 - **License:** [MIT License](./LICENSE) — Copyright (c) 2026 Kenneth L. Dockery (ZEUX).
