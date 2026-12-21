@@ -8,7 +8,8 @@
 **Live Offline-Capable Web Demo:** [https://zulandratronics.github.io/mckenna-coherence-suite/](https://zulandratronics.github.io/mckenna-coherence-suite/)  
 **Companion Epistemic Auditor:** [Counterweight](https://zulandratronics.github.io/counterweight/) ([GitHub](https://github.com/Zulandratronics/counterweight))  
 **Companion Book:** [*IndigoNoise: Alcheorithmic Psychology, Epistemic Safety, and Calm Human-AI Design*](https://www.amazon.com/dp/B0GZ6TQHWB)  
-**Engineering Preprint:** [Control-Token Syntax Degradation, Role-Boundary Collapse, and Narrative Attractor Sinks in Unprompted LLMs](./docs/preprint-llm-entity-boundary-degradation.md)
+**Engineering Preprint:** [Control-Token Syntax Degradation, Role-Boundary Collapse, and Narrative Attractor Sinks in Unprompted LLMs](./docs/preprint-llm-entity-boundary-degradation.md)  
+**External Benchmark Note (14,920 Outputs, 25 Models):** [Surface Coherence Collapse Under Residual-Stream Steering (`arXiv:2609.16247`)](./docs/benchmark-pain-axis-steering-coherence.md)
 
 An **MIT-licensed, local-first, zero-telemetry** open-source toolkit combining an AI epistemic safety & control-token boundary scanner (`mckenna-scan` CLI + Python library + browser inspector), a 64-mode Hilbert Coherence Corridor telemetry engine with default **IndigoNoise** $1/f$ spectral recovery, a 150–300 ms cognitive pacing buffer, an offline WebAudio 45 Hz & IndigoNoise rain grounding instrument, and a Python Model Context Protocol (MCP) UI server.
 
@@ -26,6 +27,7 @@ Designed to help everyday AI users, sensory-sensitive knowledge workers, and mul
 - **`apps/mckenna-suite/index.html`** — Zero-dependency single-file browser dashboard with 1-click **IndigoNoise** procedural $1/f$ rain synthesis (standalone or layered with the 45 Hz grounding oscillator), ultra-subtle twilight indigo raindrop ripples, 50% Visual Damping toggle, and Plain Engineering ↔ Living Codex vocabulary switch. *(Focus and sensory pacing tool — not a medical device.)*
 - **`apps/mckenna-suite/mcp_server.py`** — Python FastMCP server exposing `open_mckenna_dashboard`, `scan_transcript_coherence`, `run_triadic_delta_shift`, and the interactive UI resource (`ui://mckenna-suite/app.html`).
 - **`docs/preprint-llm-entity-boundary-degradation.md`** — Publication-ready engineering preprint documenting teleological drift, role-boundary breakdown, narrative attractor sinks, and three concrete inference-stack mitigations.
+- **`benchmarks/pain_axis_audit.py` & `docs/benchmark-pain-axis-steering-coherence.md`** — Reproducible offline audit across **14,920 real model outputs (25 open-weight models)** from Tagliabue et al. (`arXiv:2609.16247`), demonstrating symmetric steering-induced Layer 1 loop collapse and mid-word BPE script bleed (**0.00% baseline false positives** at `coeff = 0.0`).
 
 ---
 
